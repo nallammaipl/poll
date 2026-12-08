@@ -1,0 +1,185 @@
+
+/* Header */
+.polls-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.create-button {
+    background: #26966f;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.create-button:hover,
+.submit-button:hover {
+    background: #197653;
+}
+
+/* Popup background */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+/* Popup box */
+.modal {
+    background: white;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 {
+    font-size: 22px;
+}
+
+.close-button {
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #666;
+}
+
+/* Form fields */
+.modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal form label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.modal form input[type="text"],
+.modal form input[type="datetime-local"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.option-input {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.remove-option {
+    border: none;
+    background: #fee2e2;
+    color: #dc2626;
+    border-radius: 6px;
+    font-size: 20px;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+}
+
+.remove-option:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.add-option {
+    background: none;
+    color: #26966f;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    font-weight: 600;
+    padding: 5px 0;
+}
+
+.checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 8px 0;
+}
+
+.checkbox-row input {
+    width: 16px;
+    height: 16px;
+}
+
+.checkbox-row label {
+    font-weight: normal !important;
+}
+
+.submit-button {
+    background: #26966f;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.modal .error {
+    color: #dc2626;
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+    .polls-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .modal {
+        padding: 18px;
+    }
+}
+.logout-btn {
+    padding: 10px 20px;
+    background-color: #e53935;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.logout-btn:hover {
+    background-color: #c62828;
+}

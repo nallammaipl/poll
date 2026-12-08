@@ -2,12 +2,13 @@ package main
 
 import (
 	"backend/handlers"
+	"backend/middleware"
 	"context"
 	"log"
 	"time"
 
-	"github.com/gin-gonic/gin"
 	"github.com/gin-contrib/cors"
+	"github.com/gin-gonic/gin"
 )
 
 func main(){
@@ -23,6 +24,7 @@ func main(){
 		AllowHeaders: []string{
 			"Origin", "Content-Type", "Authorization",
 		},
+		AllowCredentials: true,
 	}))
 
 	client, err := handlers.ConnectDB()
@@ -43,7 +45,8 @@ func main(){
 
 	database := client.Database("poll-test-app")
 	usersCollection := database.Collection("users")
-	_ = usersCollection
+	pollsCollection := database.Collection("polls")
+
 	
 
 	registerHandler := &handlers.RegisterHandler{
@@ -52,6 +55,14 @@ func main(){
 	loginHandler := &handlers.UserHandler{
 		UserCollection : usersCollection,
 	}
+
+	pollHandler := &handlers.CreatePoll {
+		PollCollection : pollsCollection,
+	}
+
+	myPollsHandler := handlers.PollCollection{
+    PollCollection: pollsCollection,
+}
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{
 			"message" : "Gin and MongoDB are connected",
@@ -62,5 +73,8 @@ func main(){
 	router.POST("/login", loginHandler.LoginHandler)
 
 	router.POST("/register", registerHandler.RegisterUser)
+	router.POST("/api/create",middleware.AuthMiddleware(),pollHandler.NewPoll)
+	router.GET("/api/view",middleware.AuthMiddleware(),myPollsHandler.GetMyPolls,)
+	router.POST("/logout", handlers.Logout)
 	router.Run(":8000")
 }

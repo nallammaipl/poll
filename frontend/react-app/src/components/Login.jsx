@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate} from "react-router-dom";
 import "./Login.css";
 function Login() {
     
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [message, setMessage] = useState("");
+    const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
 
 
@@ -17,6 +18,7 @@ function Login() {
             const response = await fetch("http://localhost:8000/login",
                 {
                     method: "POST",
+                    credentials: "include",
                     headers: {
                         "Content-Type": "application/json",
                     },
@@ -34,9 +36,12 @@ function Login() {
                 return;
             }
 
-            sessionStorage.setItem("token", data.token);
+            
 
-            setMessage("Login successful!");
+            if (response.ok) {
+                navigate("/api/view", {replace: true});
+                setMessage("Login successful");
+            }
 
             console.log("JWT received:", data.token);
         } catch (error) {
@@ -48,6 +53,11 @@ function Login() {
     
 return (
     <div className="login-container">
+        <nav>
+                <Link to="/register">Register</Link>
+                {" | "}
+                <Link to="/login">Login</Link>
+            </nav>
         <h2>Login</h2>
 
         <form onSubmit={handleLogin}>
@@ -71,6 +81,7 @@ return (
 
             <button type="submit" disabled={loading}>
                 {loading ? "Logging in..." : "Login"}
+                
             </button>
         </form>
 

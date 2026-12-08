@@ -119,8 +119,11 @@ func (h *UserHandler) LoginHandler(c *gin.Context) {
 	}
 
 	
+	c.SetSameSite(http.SameSiteLaxMode)
+
+	c.SetCookie("access_token", tokenString, 24*60*60, "/", "", false, true)
+
 	c.JSON(http.StatusOK, gin.H{
-		"token":   tokenString,
-		"message": "Login successful",
+		"message":"Login successful",
 	})
 }

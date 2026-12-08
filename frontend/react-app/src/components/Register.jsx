@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import "./Register.css";
 function Register() {
@@ -6,6 +6,7 @@ function Register() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const navigate = useNavigate();
 
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
@@ -47,14 +48,17 @@ function Register() {
 
             const data = await response.json();
 
-            // 4. Handle backend errors
+            
             if (!response.ok) {
                 setMessage(data.error || data.message || "Registration failed");
                 return;
-            }
+            } 
 
-            // 5. Registration successful
-            setMessage("Registration successful! You can now log in.");
+         
+             if (response.ok) {
+                navigate("/api/view", {replace: true});
+                setMessage("Registration successful");
+            }
 
            
             setEmail("");
@@ -72,6 +76,11 @@ function Register() {
     
 return (
     <div className="register-container">
+        <nav>
+                <Link to="/register">Register</Link>
+                {" | "}
+                <Link to="/login">Login</Link>
+            </nav>
         <h2>Create Account</h2>
 
         <form onSubmit={handleRegister}>
