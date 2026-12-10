@@ -7,10 +7,11 @@ function View() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const navigate = useNavigate();
-    // Popup state
+    const [editPollId, setEditPollId] = useState(null);
+    const [deletePollId, setDeletePollId] = useState(null);
     const [showModal, setShowModal] = useState(false);
 
-    // Create poll form state
+    
     const [question, setQuestion] = useState("");
     const [options, setOptions] = useState(["", ""]);
     const [allowMultiple, setAllowMultiple] = useState(false);
@@ -82,6 +83,7 @@ function View() {
         setAllowMultiple(false);
         setExpiresAt("");
         setCreateError("");
+        setEditPollId(null);
     }
 
     // Send new poll to Go backend
@@ -134,8 +136,9 @@ function View() {
                     : null,
             };
 
-            const response = await fetch("http://localhost:8000/api/create", {
-                method: "POST",
+            const url = editPollId ? `http://localhost:8000/api/update/${editPollId}` : "http://localhost:8000/api/create";
+            const response = await fetch(url, {
+                method: editPollId ? "PUT" : "POST",
                 credentials: "include",
                 headers: {
                     "Content-Type": "application/json",
@@ -177,6 +180,40 @@ function View() {
 
     navigate("/login", { replace: true });
 }
+function handleEditPoll(poll) {
+    setEditPollId(poll.id);
+    setQuestion(poll.question);
+
+    setOptions(poll.options.map((option) => option.text));
+
+    setAllowMultiple(poll.allow_multiple);
+    setExpiresAt(poll.expires_at ? poll.expires_at.slice(0,16) : "");
+
+    setCreateError("");
+    setShowModal(true);
+}
+
+async function handleDeletePoll(pollId) {
+    const confirmed = window.confirm("Are you sure you want to delete this poll?");
+    if (!confirmed) {
+        return;
+    }
+    try {
+        const response = await fetch (`http://localhost:8000/api/delete/${pollId}`,
+            {
+                method: "DELETE",
+                credentials: "include",
+            }
+        );
+        const data =await response.json();
+        if(!response.ok) {
+            throw new Error(data.error || "Failed to delete poll");
+        }
+        setPolls((previousPolls) => previousPolls.filter((poll) => poll.id !== pollId));
+    } catch(err) {
+        alert(err.message);
+    }
+}
 
     return (
         <div className="polls-container">
@@ -213,6 +250,10 @@ function View() {
                         return (
                             <div className="poll-card" key={poll.id}>
                                 <h2>{poll.question}</h2>
+                                <div className="poll-actions">
+                                    <button className="update-button" onClick={() => handleEditPoll(poll)}>Update Poll</button>
+                                    <button className="delete-button" onClick={() => handleDeletePoll(poll.id)}>Delete Poll</button> 
+                                </div>
 
                                 <p className="created-date">
                                     Created:{" "}
@@ -238,7 +279,7 @@ function View() {
                                                 <span>{option.text}</span>
                                                 <span>{votes} votes</span>
                                             </div>
-
+ 
                                             <div className="progress-bg">
                                                 <div
                                                     className="progress-fill"
@@ -266,7 +307,7 @@ function View() {
                     <div className="modal">
 
                         <div className="modal-header">
-                            <h2>Create a New Poll</h2>
+                            <h2>{editPollId ? "Update Poll" : "Create a New Poll"}</h2>
 
                             <button
                                 type="button"
@@ -358,7 +399,7 @@ function View() {
                                 className="submit-button"
                                 disabled={creating}
                             >
-                                {creating ? "Creating..." : "Create Poll"}
+                                {creating ? "Please Wait ..." : editPollId ? "Save Changes" : "Create Poll"}
                             </button>
 
                         </form>

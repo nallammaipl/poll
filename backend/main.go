@@ -74,7 +74,9 @@ func main(){
 
 	router.POST("/register", registerHandler.RegisterUser)
 	router.POST("/api/create",middleware.AuthMiddleware(),pollHandler.NewPoll)
-	router.GET("/api/view",middleware.AuthMiddleware(),myPollsHandler.GetMyPolls,)
+	router.GET("/api/view",middleware.AuthMiddleware(),myPollsHandler.GetMyPolls)
+	router.PUT("/api/update/:id", middleware.AuthMiddleware(), myPollsHandler.UpdatePoll)
+	router.DELETE("/api/delete/:id", middleware.AuthMiddleware(),myPollsHandler.DeletePoll)
 	router.POST("/logout", handlers.Logout)
 	router.Run(":8000")
 }

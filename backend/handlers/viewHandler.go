@@ -41,7 +41,112 @@ func (h *PollCollection) GetMyPolls (c *gin.Context) {
 		})
 	}
 
+func (h *PollCollection) UpdatePoll (c *gin.Context){
+	pollID := c.Param("id")
 
+	objectID, err := bson.ObjectIDFromHex(pollID)
+
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error" : "Invalid poll ID",
+		})
+		return
+	}
+	userID, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error" : "Please login first",
+		})
+		return
+	}
+	var request models.CreatePollRequest
+
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error" : "Invalid poll data",
+		})
+		return
+	}
+	updatedOptions := make([]bson.M, 0)
+
+	for _, option := range request.Options {
+		updatedOptions = append(updatedOptions, bson.M{"text":option, "vote_count":0,})
+	}
+
+	filter := bson.M {
+		"_id" : objectID,
+		"creator_id": userID,
+	}
+
+	update := bson.M {
+		"$set": bson.M {
+			"question" : request.Question,
+			"options" : updatedOptions,
+			"allow_multiple" : request.AllowMultiple,
+			"expire_at" : request.ExpiresAt,
+
+		},
+	}
+	result, err := h.PollCollection.UpdateOne(c.Request.Context(), filter, update)
+
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error" : "Failed to update poll",
+		})
+		return
+	}
+	if result.MatchedCount == 0 {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error" : "Poll not found or you are not the owner",
+		})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"message" : "Poll updated successfully",
+	})
+}
+
+func (h *PollCollection) DeletePoll (c *gin.Context) {
+		pollID := c.Param("id")
+		objectID, err := bson.ObjectIDFromHex(pollID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{
+				"error" : "Invalid poll ID",
+			})
+			return
+		}
+		userID, exists := c.Get("userID")
+		if !exists {
+			c.JSON(http.StatusUnauthorized, gin.H{
+				"error" : "Please login first",
+			})
+			return
+		}
+		
+
+		
+		filter := bson.M{
+			"_id" : objectID,
+			"creator_id" : userID,
+		}
+		
+		result, err := h.PollCollection.DeleteOne(c.Request.Context(), filter)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"error" : "Failed to delete poll",
+			})
+			return
+		}
+		if result.DeletedCount == 0 {
+			c.JSON(http.StatusNotFound, gin.H {
+				"error" : "Poll not found or you are not the owner",
+			})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{
+			"message" : "Poll deleted successfully",
+		})
+}
 func Logout(c *gin.Context) {
     c.SetCookie(
         "access_token",
@@ -57,3 +162,4 @@ func Logout(c *gin.Context) {
         "message": "Logged out successfully",
     })
 }
+ 
