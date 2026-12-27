@@ -23,14 +23,12 @@ type CreatePoll struct {
 }
 
 type Options struct {
-	ID bson.ObjectID `bson:"_id,omitempty" json:"id,omitempty"`
+	ID bson.ObjectID `bson:"_id" json:"id"`
 	Text string `bson:"text" json:"text"`
 	VoteCount int `bson:"vote_count" json:"vote_count"`
 }
-type Vote struct {
-	ID bson.ObjectID `bson:"_id,omitempty" json:"id"`
-	PollID  bson.ObjectID `bson:"poll_id" json:"poll_id"`
-	OptionID  bson.ObjectID `bson:"option_id" json:"option_id"`
-	UserID  bson.ObjectID `bson:"user_id" json:"user_id"`
-	CreatedAt time.Time          `bson:"created_at" json:"created_at"`
+
+
+type CastVoteRequest struct {
+    OptionIDs []string `json:"option_ids" binding:"required,min=1"`
 }

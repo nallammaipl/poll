@@ -10,7 +10,7 @@ function View() {
     const [editPollId, setEditPollId] = useState(null);
     const [deletePollId, setDeletePollId] = useState(null);
     const [showModal, setShowModal] = useState(false);
-
+    const [expandedPollId, setExpandedPollId] = useState(null);
     
     const [question, setQuestion] = useState("");
     const [options, setOptions] = useState(["", ""]);
@@ -23,10 +23,6 @@ function View() {
     // Fetch polls from backend
     const fetchPolls = useCallback(async () => {
         try {
-            
-
-           
-
             const response = await fetch("http://localhost:8000/api/view", {
                 method: "GET",
                 credentials: "include",
@@ -215,6 +211,17 @@ async function handleDeletePoll(pollId) {
     }
 }
 
+async function handleSharePoll(pollId) {
+    const shareUrl = `${window.location.origin}/poll/${pollId}`;
+
+    try {
+        await navigator.clipboard.writeText(shareUrl);
+        alert("Poll link copied successfully!");
+    } catch (err) {
+        alert("Unable to copy the poll link.");
+    }
+}
+
     return (
         <div className="polls-container">
 
@@ -233,73 +240,127 @@ async function handleDeletePoll(pollId) {
             </div>
 
             {/* Poll cards */}
-            {polls.length === 0 ? (
-                <div className="empty">
-                    <h2>No polls created yet!</h2>
-                    <p>Create your first poll to see it here.</p>
-                </div>
-            ) : (
-                <div className="polls-grid">
-                    {polls.map((poll) => {
-                        const totalVotes = poll.options.reduce(
-                            (total, option) =>
-                                total + (option.vote_count || 0),
-                            0
-                        );
+            
+{/* Poll cards */}
+{polls.length === 0 ? (
+    <div className="empty">
+        <h2>No polls created yet!</h2>
+        <p>Create your first poll to see it here.</p>
+    </div>
+) : (
+    <div className="polls-grid">
+        {polls.map((poll) => {
+            const totalVotes = poll.options.reduce(
+                (total, option) =>
+                    total + (option.vote_count || 0),
+                0
+            );
 
-                        return (
-                            <div className="poll-card" key={poll.id}>
-                                <h2>{poll.question}</h2>
-                                <div className="poll-actions">
-                                    <button className="update-button" onClick={() => handleEditPoll(poll)}>Update Poll</button>
-                                    <button className="delete-button" onClick={() => handleDeletePoll(poll.id)}>Delete Poll</button> 
-                                </div>
+            const isExpanded = expandedPollId === poll.id;
 
-                                <p className="created-date">
-                                    Created:{" "}
-                                    {new Date(
-                                        poll.created_at
-                                    ).toLocaleDateString()}
-                                </p>
+            return (
+                <div className="poll-card" key={poll.id}>
 
-                                {poll.options.map((option) => {
-                                    const votes = option.vote_count || 0;
+                    {/* Clickable question */}
+                    <button
+                        type="button"
+                        className="poll-question"
+                        onClick={() =>
+                            setExpandedPollId(
+                                isExpanded ? null : poll.id
+                            )
+                        }
+                    >
+                        <span>{poll.question}</span>
 
-                                    const percentage =
-                                        totalVotes === 0
-                                            ? 0
-                                            : (votes / totalVotes) * 100;
+                        <span className="expand-icon">
+                            {isExpanded ? "▲" : "▼"}
+                        </span>
+                    </button>
 
-                                    return (
-                                        <div
-                                            className="option"
-                                            key={option.id}
-                                        >
-                                            <div className="option-info">
-                                                <span>{option.text}</span>
-                                                <span>{votes} votes</span>
-                                            </div>
- 
-                                            <div className="progress-bg">
-                                                <div
-                                                    className="progress-fill"
-                                                    style={{
-                                                        width: `${percentage}%`,
-                                                    }}
-                                                />
-                                            </div>
+                    {/* Expanded poll content */}
+                    {isExpanded && (
+                        <div className="poll-details">
+
+                            <p className="created-date">
+                                Created:{" "}
+                                {new Date(
+                                    poll.created_at
+                                ).toLocaleDateString()}
+                            </p>
+
+                            {/* Poll options */}
+                            {poll.options.map((option) => {
+                                const votes = option.vote_count || 0;
+
+                                const percentage =
+                                    totalVotes === 0
+                                        ? 0
+                                        : (votes / totalVotes) * 100;
+
+                                return (
+                                    <div
+                                        className="option"
+                                        key={option.id}
+                                    >
+                                        <div className="option-info">
+                                            <span>{option.text}</span>
+                                            <span>{votes} votes</span>
                                         </div>
-                                    );
-                                })}
 
-                                <div className="total-votes">
-                                    Total votes: {totalVotes}
-                                </div>
+                                        <div className="progress-bg">
+                                            <div
+                                                className="progress-fill"
+                                                style={{
+                                                    width: `${percentage}%`,
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+                                );
+                            })}
+
+                            <div className="total-votes">
+                                Total votes: {totalVotes}
                             </div>
-                        );
-                    })}
+
+                            {/* Action buttons */}
+                            <div className="poll-actions">
+
+                                <button
+                                    className="update-button"
+                                    onClick={() => handleEditPoll(poll)}
+                                >
+                                    Update
+                                </button>
+
+                                <button
+                                    className="delete-button"
+                                    onClick={() =>
+                                        handleDeletePoll(poll.id)
+                                    }
+                                >
+                                    Delete
+                                </button>
+
+                                <button
+                                    className="share-button"
+                                    onClick={() =>
+                                        handleSharePoll(poll.id)
+                                    }
+                                >
+                                    Share
+                                </button>
+
+                            </div>
+                        </div>
+                    )}
                 </div>
-            )}
+            );
+        })}
+    </div>
+)}
+
 
             {/* Create Poll Popup */}
             {showModal && (

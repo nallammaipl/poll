@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	
 	"backend/models"
 	"context"
 	"net/http"
@@ -19,7 +18,6 @@ type CreatePoll struct {
 
 func (h *CreatePoll) NewPoll(c *gin.Context)  {
 	var newPoll models.CreatePollRequest
-
 	if err := c.ShouldBindJSON(&newPoll); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error": "Invalid poll data",

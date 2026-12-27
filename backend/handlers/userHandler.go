@@ -58,7 +58,7 @@ func (h *UserHandler) LoginHandler(c *gin.Context) {
 			})
 			return
 		}
-
+		log.Println("Logged-in user ID:", user.ID.Hex())
 		log.Println("MongoDB lookup error:", err)
 
 		c.JSON(http.StatusInternalServerError, gin.H{

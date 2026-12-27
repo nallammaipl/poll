@@ -6,6 +6,7 @@ import (
 	"context"
 	"net/http"
 	"time"
+	
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -29,7 +30,7 @@ func (h *RegisterHandler) RegisterUser(c *gin.Context) {
 		return
 	}
 
-	// 
+	
 	ctx, cancel := context.WithTimeout(
 		c.Request.Context(),
 		10*time.Second,
@@ -80,10 +81,17 @@ func (h *RegisterHandler) RegisterUser(c *gin.Context) {
 		})
 		return
 	}
-
+	insertedID, ok := result.InsertedID.(bson.ObjectID)
+	if !ok {
+    c.JSON(http.StatusInternalServerError, gin.H{
+        "error": "Failed to retrieve user ID",
+    })
+    return
+}
 	
 	c.JSON(http.StatusCreated, gin.H{
 		"message": "User registered successfully",
-		"userId":  result.InsertedID,
+		"userId":  insertedID.Hex(),
 	})
+	_ = result
 }

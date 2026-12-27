@@ -2,11 +2,14 @@ package handlers
 
 import (
 	"backend/models"
+	"context"
+	
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
-	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
@@ -146,6 +149,45 @@ func (h *PollCollection) DeletePoll (c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"message" : "Poll deleted successfully",
 		})
+}
+func (h *PollCollection) GetSharedPoll (c *gin.Context) {
+	pollID := c.Param("id")
+	objID, err := bson.ObjectIDFromHex(pollID)
+
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H {
+			"error" : "Invalid poll ID",
+		})
+		return
+	}
+	
+	
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second,)
+	defer cancel()
+	var share models.Poll 
+	err = h.PollCollection.FindOne(ctx, bson.M{"_id" : objID},).Decode(&share)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			c.JSON(http.StatusNotFound, gin.H{
+				"error" :"Poll not found",
+			})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error" : "Failed to retrive poll",
+		})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H {
+		"id" : share.ID.Hex(),
+		"question" : share.Question,
+		"options" : share.Options,
+		"allow_multiple" : share.AllowMultiple,
+		"created_at" : share.CreateAt,
+		"expires_at" : share.ExpiresAt,
+
+	})
+
 }
 func Logout(c *gin.Context) {
     c.SetCookie(

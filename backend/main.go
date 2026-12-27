@@ -9,6 +9,9 @@ import (
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 func main(){
@@ -46,9 +49,23 @@ func main(){
 	database := client.Database("poll-test-app")
 	usersCollection := database.Collection("users")
 	pollsCollection := database.Collection("polls")
-
+	voteCollection := database.Collection("votes")
 	
-
+	
+	_, err = voteCollection.Indexes().CreateOne(
+		context.Background(), mongo.IndexModel{
+			Keys: bson.D{
+				{Key: "poll_id", Value: 1},
+				{Key: "user_id", Value: 1,},
+			},
+			Options: options.Index().SetUnique(true),
+		},
+	)
+	if err != nil {
+		log.Fatal("Failed to create vote index:", err)
+	}
+	
+	log.Println("Vote collection index created successfully")
 	registerHandler := &handlers.RegisterHandler{
     UserCollection: usersCollection,
 }
@@ -63,6 +80,11 @@ func main(){
 	myPollsHandler := handlers.PollCollection{
     PollCollection: pollsCollection,
 }
+	voteHandler := handlers.VoteHandler{
+    PollCollection: pollsCollection,
+    VoteCollection: voteCollection,
+}
+	
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{
 			"message" : "Gin and MongoDB are connected",
@@ -77,6 +99,8 @@ func main(){
 	router.GET("/api/view",middleware.AuthMiddleware(),myPollsHandler.GetMyPolls)
 	router.PUT("/api/update/:id", middleware.AuthMiddleware(), myPollsHandler.UpdatePoll)
 	router.DELETE("/api/delete/:id", middleware.AuthMiddleware(),myPollsHandler.DeletePoll)
+	router.GET("/api/share/:id", myPollsHandler.GetSharedPoll)
+	router.POST("/api/vote/:pollId", middleware.AuthMiddleware(), voteHandler.CastVote)
 	router.POST("/logout", handlers.Logout)
 	router.Run(":8000")
 }
